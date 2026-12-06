@@ -1,0 +1,9 @@
+{
+  "command": "allocate_hold",
+  "payload": {
+    "screening": "WT-noon",
+    "minute": 414,
+    "reference": "box-office-1"
+  },
+  "expected_generation": 1
+}
