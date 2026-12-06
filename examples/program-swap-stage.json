@@ -1,0 +1,10 @@
+{
+  "action": "stage",
+  "issue": "春刊",
+  "swap_id": "SW-SPRING-ERRATUM-01",
+  "reason": "整期勘误：春刊《潮声》《春讯》归属更正为乙片",
+  "mapping": {
+    "潮声": {"film": "B", "film_label": "乙片"},
+    "春讯": {"film": "B", "film_label": "乙片"}
+  }
+}

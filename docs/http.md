@@ -19,6 +19,13 @@
 | POST | /v1/operate | command、payload、expected_generation |
 | GET | /v1/audit | after |
 | GET | /v1/measurements | generation |
+| POST | /v1/programs/query | 场刊查场：`{issue?, title?, date?}`，返回 screening/no_screening/clarification 等 |
+| GET | /v1/programs/status | 刊期录齐状态、生效版本与未完成勘误 |
+| POST | /v1/programs/register | 登记刊期声明与片名归属（editor/publisher，可带 Idempotency-Key） |
+| POST | /v1/programs/schedule | 录入某日影片场次 |
+| POST | /v1/programs/complete | 标记刊期录齐 `{issue}` |
+| POST | /v1/programs/seed | 载入《潮声》春刊甲片/夏刊乙片标准样例 |
+| POST | /v1/programs/swap | 整期勘误：`action=stage/step/interrupt/resume/complete/abort` |
 
 变更请求需指定 Idempotency-Key。同账号使用相同键重放内容会读回原结果。换内容须换键。
 输入错误、未授权、版本冲突分别返回 400、401/403、409。错误响应带 error 和 message。

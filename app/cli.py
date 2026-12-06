@@ -32,6 +32,7 @@ def command_handler(args, service, actor):
         tokens = from_environment()
         if args.seed:
             service.seed()
+            service.programs_seed(actor)
         previous_handler = signal.signal(signal.SIGTERM, stop_server)
         with create_server((args.host, args.port), service, tokens) as server:
             print(dump({"status": "listening", "port": server.server_port}), flush=True)
@@ -51,6 +52,22 @@ def command_handler(args, service, actor):
         return {"events": service.events(actor, args.after)}
     if command == "measurements":
         return service.measurements(actor, args.generation)
+    if command == "programs-demo":
+        return service.programs_demo()
+    if command == "programs-status":
+        return service.programs_status(actor)
+    if command == "programs-seed":
+        return service.programs_seed(actor, args.date)
+    if command == "programs":
+        body = input_file(args.input) if getattr(args, "input", None) else {}
+        return service.programs_command(actor, body.get("action", "status"), body,
+                                        getattr(args, "key", None))
+    if command.startswith("programs-"):
+        body = input_file(args.input) if getattr(args, "input", None) else {}
+        action = command[len("programs-"):]
+        if action == "swap" and getattr(args, "swap_action", None):
+            body["action"] = args.swap_action
+        return service.programs_command(actor, action, body, getattr(args, "key", None))
     body = input_file(args.input)
     if command == "search":
         return service.search(actor, body, args.observe)

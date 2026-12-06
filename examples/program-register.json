@@ -1,0 +1,12 @@
+{
+  "issue": {
+    "code": "spring",
+    "label": "春刊",
+    "order": 1,
+    "expected_titles": ["潮声", "春讯"]
+  },
+  "entries": [
+    {"title": "《潮声》", "film": "甲片"},
+    {"title": "春讯", "film": "甲片"}
+  ]
+}

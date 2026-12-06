@@ -6,6 +6,7 @@ from app.errors import BusinessError
 from app.jsoncodec import integer, object_value
 import platform
 from app.mutations import operate
+from app.programs import ProgramService, demo_report as programs_demo_report
 from app.search import live_search
 
 
@@ -13,6 +14,43 @@ class CatalogService:
     def __init__(self, database):
         self.store = Store(database)
         self.store.initialize()
+        self._programs = None
+
+    @property
+    def programs(self):
+        """场刊查询与勘误子系统，与主目录共库（program_* 表惰性初始化）。"""
+        if self._programs is None:
+            self._programs = ProgramService(self.store)
+        return self._programs
+
+    def programs_query(self, actor, payload):
+        actor.require("search")
+        return self.programs.query(payload)
+
+    def programs_status(self, actor):
+        actor.require("search")
+        return self.programs.status()
+
+    def programs_seed(self, actor, day=None):
+        actor.require("edit")
+        return self.programs.seed_scenario(actor.name, day)
+
+    def programs_command(self, actor, action, payload, key=None):
+        if action == "query":
+            return self.programs_query(actor, payload)
+        if action == "status":
+            return self.programs_status(actor)
+        actor.require("edit")
+        payload = payload if isinstance(payload, dict) else {}
+        if action == "seed":
+            # seed_scenario 自带“已存在则不覆盖”的幂等判定，且内部按事务分段提交。
+            return self.programs.seed_scenario(actor.name, payload.get("date") or payload.get("day"))
+        if key:
+            return self.programs.dispatch_idempotent(actor.name, action, payload, key)
+        return self.programs.dispatch(action, payload, actor.name)
+
+    def programs_demo(self):
+        return programs_demo_report()
 
     def seed(self):
         with self.store.transaction(write=True) as db:
